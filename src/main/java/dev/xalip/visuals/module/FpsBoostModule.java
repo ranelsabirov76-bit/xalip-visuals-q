@@ -3,7 +3,7 @@ package dev.xalip.visuals.module;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.ParticleStatus;
+import net.minecraft.server.level.ParticleStatus;
 
 /**
  * Applies lightweight video settings for higher FPS and restores the
