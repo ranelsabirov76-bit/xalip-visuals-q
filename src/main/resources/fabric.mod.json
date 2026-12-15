@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "xalipvisuals",
+  "version": "${version}",
+  "name": "Xalip Visuals",
+  "description": "Clean client visuals, FPS boost, zoom, HUD and waypoints.",
+  "authors": ["Xalip"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.xalip.visuals.XalipVisuals"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
