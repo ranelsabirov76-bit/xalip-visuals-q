@@ -42,7 +42,6 @@ public final class HudRenderer {
         if (mm.on("hurtpulse")) Overlays.hurtPulse(g, mc);
         if (mm.on("deathfx")) Overlays.death(g, mc, mc.font);
 
-        if (mc.options.hideGui) return;
 
         Theme t = Theme.current();
         Font f = mc.font;

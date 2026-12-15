@@ -143,26 +143,33 @@ public class XalipVisuals implements ClientModInitializer {
 
         Config.load(modules);
 
-        KeyMapping.Category cat = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ID, "main"));
-        openGui = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.xalipvisuals.gui", GLFW.GLFW_KEY_RIGHT_SHIFT, cat));
+                KeyMapping.Category cat = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ID, "main"));
+
+    openGui = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.xalipvisuals.gui", InputConstants.KEY_RSHIFT, cat));
         zoomKey = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.xalipvisuals.zoom", GLFW.GLFW_KEY_C, cat));
+                new KeyMapping("key.xalipvisuals.zoom", InputConstants.KEY_C, cat));
         addWaypoint = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.xalipvisuals.waypoint", GLFW.GLFW_KEY_K, cat));
+                new KeyMapping("key.xalipvisuals.waypoint", InputConstants.KEY_K, cat));
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (openGui.consumeClick()) {
-                mc.setScreen(new ClickGuiScreen());
+                mc.schedule(() -> {
+                    try {
+                        Minecraft.class.getMethod("setScreen", net.minecraft.client.gui.screens.Screen.class)
+                                .invoke(mc, new ClickGuiScreen());
+                    } catch (Exception ignored) {}
+                });
             }
             while (addWaypoint.consumeClick()) {
                 WaypointsModule wm = modules.get(WaypointsModule.class);
                 if (wm.enabled()) wm.addHere(mc);
             }
-            modules.get(ZoomModule.class).setHeld(zoomKey.isDown() && mc.screen == null);
+            modules.get(ZoomModule.class).setHeld(zoomKey.isDown());
             Trackers.tickSpeed(mc);
             modules.tick(mc);
         });
+
 
         ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
             modules.get(FpsBoostModule.class).restore(mc);
