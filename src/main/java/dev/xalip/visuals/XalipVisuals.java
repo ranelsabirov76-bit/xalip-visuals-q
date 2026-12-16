@@ -269,13 +269,16 @@ public class XalipVisuals implements ClientModInitializer {
                 (graphics, tickCounter) -> HudRenderer.render(graphics, Minecraft.getInstance()));
     }
 
-    private static void openClickGui(Minecraft mc) {
+        private static void openClickGui(Minecraft mc) {
         try {
             if (cachedSetScreen == null) {
                 for (Method m : Minecraft.class.getMethods()) {
-                    if (m.getName().equals("setScreen") && m.getParameterCount() == 1) {
-                        cachedSetScreen = m;
-                        break;
+                    if (m.getParameterCount() == 1 && Screen.class.isAssignableFrom(m.getParameterTypes()[0])) {
+                        String n = m.getName().toLowerCase();
+                        if (!n.contains("disconnect") && !n.contains("clear") && !n.contains("level") && !n.contains("world")) {
+                            cachedSetScreen = m;
+                            break;
+                        }
                     }
                 }
             }
