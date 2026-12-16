@@ -1,4 +1,3 @@
-
 package dev.xalip.visuals;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -125,7 +124,6 @@ public class XalipVisuals implements ClientModInitializer {
         modules.register(new InfoModule("cps", "CPS",
                 "Показывает количество кликов в секунду (ЛКМ | ПКМ).", "CPS",
                 mc -> Trackers.leftCps() + " | " + Trackers.rightCps()));
-
         modules.register(new Module("hud", "Ватермарка",
                 "Стильная ватермарка Xalip Visuals со счётчиком FPS.",
                 Category.INTERFACE, "", true, true));
@@ -153,16 +151,11 @@ public class XalipVisuals implements ClientModInitializer {
                 Category.EFFECTS, "", true, true, "1.7 Старая", "Плавная", "Удар", "Вращение") {
             @Override
             public void tick(Minecraft mc) {
-                         @Override
-         public void tick(Minecraft mc) {
-             if (enabled() && mc.player != null && mc.options.keyAttack.isDown()) {
-                 try {
-                     var m = mc.player.getClass().getMethod("swing", InteractionHand.class);
-                     m.invoke(mc.player, InteractionHand.MAIN_HAND);
-                 } catch (Throwable ignored) {}
-             }
-         }
-
+                if (enabled() && mc.player != null && mc.options.keyAttack.isDown()) {
+                    try {
+                        var m = mc.player.getClass().getMethod("swing", InteractionHand.class);
+                        m.invoke(mc.player, InteractionHand.MAIN_HAND);
+                    } catch (Throwable ignored) {}
                 }
             }
         });
@@ -199,88 +192,98 @@ public class XalipVisuals implements ClientModInitializer {
         modules.register(new Module("hitfx", "Частицы удара",
                 "Красивые частицы при ударе по цели. Меняется ПКМ.",
                 Category.EFFECTS, "", true, true, "Искры", "Магия", "Сердца", "Огонь"));
-modules.register(new Module("hitsound", "Звук удара",
-"Дополнительный звук при ударе. Меняется ПКМ.",
-Category.EFFECTS, "", false, true, "Динь", "Хрусталь", "Стрела", "Победа"));
-modules.register(new Module("hitmarker", "Хитмаркер",
-"Крестик на прицеле вспыхивает при попадании по цели.",
-Category.EFFECTS, "", true, true));
-modules.register(new Module("autosprint", "Авто-спринт",
-"Автоматически включает бег при движении вперёд.",
-Category.TOOLS, "", true, true) {
-@Override
-public void tick(Minecraft mc) {
-if (enabled() && mc.player != null && mc.options.keyUp.isDown() && !mc.player.isShiftKeyDown()) {
-mc.player.setSprinting(true);
-}
-}
-});
-modules.register(new ZoomModule());
-modules.register(new WaypointsModule());
-Config.load(modules);
-KeyMapping.Category cat = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ID, "main"));
-openGui = KeyMappingHelper.registerKeyMapping(
-new KeyMapping("key.xalipvisuals.gui", InputConstants.KEY_RSHIFT, cat));
-zoomKey = KeyMappingHelper.registerKeyMapping(
-new KeyMapping("key.xalipvisuals.zoom", InputConstants.KEY_C, cat));
-addWaypoint = KeyMappingHelper.registerKeyMapping(
-new KeyMapping("key.xalipvisuals.waypoint", InputConstants.KEY_K, cat));
-ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-boolean shouldOpen = false;
-while (openGui.consumeClick()) {
-shouldOpen = true;
-}
-try {
-boolean down = InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
-if (down && !rshiftWasDown) shouldOpen = true;
-rshiftWasDown = down;
-} catch (Throwable ignored) {}
-if (shouldOpen) {
-openClickGui(mc);
-}
-while (addWaypoint.consumeClick()) {
-WaypointsModule wm = modules.get(WaypointsModule.class);
-if (wm.enabled()) wm.addHere(mc);
-}
-modules.get(ZoomModule.class).setHeld(zoomKey.isDown());
-Trackers.tickSpeed(mc);
-modules.tick(mc);
-});
-ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
-modules.get(FpsBoostModule.class).restore(mc);
-modules.get(ZoomModule.class).restore(mc);
-Config.save(modules);
-});
-AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
-Minecraft mc = Minecraft.getInstance();
-if (player == mc.player) {
-HitEffects.onAttack(mc, entity);
-if (entity instanceof LivingEntity le) {
-lastTarget = le;
-lastTargetTime = System.currentTimeMillis();
-}
-}
-return InteractionResult.PASS;
-});
-HudElementRegistry.addLast(
-Identifier.fromNamespaceAndPath(ID, "hud"),
-(graphics, tickCounter) -> HudRenderer.render(graphics, Minecraft.getInstance()));
-}
-private static void openClickGui(Minecraft mc) {
-try {
-if (cachedSetScreen == null) {
-for (Method m : Minecraft.class.getMethods()) {
-if (m.getParameterCount() == 1 && Screen.class.isAssignableFrom(m.getParameterTypes()[0])) {
-cachedSetScreen = m;
-break;
-}
-}
-}
-if (cachedSetScreen != null) {
-cachedSetScreen.invoke(mc, new ClickGuiScreen());
-}
-} catch (Throwable e) {
-e.printStackTrace();
-}
-}
+        modules.register(new Module("hitsound", "Звук удара",
+                "Дополнительный звук при ударе. Меняется ПКМ.",
+                Category.EFFECTS, "", false, true, "Динь", "Хрусталь", "Стрела", "Победа"));
+        modules.register(new Module("hitmarker", "Хитмаркер",
+                "Крестик на прицеле вспыхивает при попадании по цели.",
+                Category.EFFECTS, "", true, true));
+
+        modules.register(new Module("autosprint", "Авто-спринт",
+                "Автоматически включает бег при движении вперёд.",
+                Category.TOOLS, "", true, true) {
+            @Override
+            public void tick(Minecraft mc) {
+                if (enabled() && mc.player != null && mc.options.keyUp.isDown() && !mc.player.isShiftKeyDown()) {
+                    mc.player.setSprinting(true);
+                }
+            }
+        });
+        modules.register(new ZoomModule());
+        modules.register(new WaypointsModule());
+
+        Config.load(modules);
+
+        KeyMapping.Category cat = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ID, "main"));
+        openGui = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.xalipvisuals.gui", InputConstants.KEY_RSHIFT, cat));
+        zoomKey = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.xalipvisuals.zoom", InputConstants.KEY_C, cat));
+        addWaypoint = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.xalipvisuals.waypoint", InputConstants.KEY_K, cat));
+
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            boolean shouldOpen = false;
+            while (openGui.consumeClick()) {
+                shouldOpen = true;
+            }
+            try {
+                boolean down = InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
+                if (down && !rshiftWasDown) shouldOpen = true;
+                rshiftWasDown = down;
+            } catch (Throwable ignored) {}
+
+            if (shouldOpen) {
+                openClickGui(mc);
+            }
+
+            while (addWaypoint.consumeClick()) {
+                WaypointsModule wm = modules.get(WaypointsModule.class);
+                if (wm.enabled()) wm.addHere(mc);
+            }
+            modules.get(ZoomModule.class).setHeld(zoomKey.isDown());
+            Trackers.tickSpeed(mc);
+            modules.tick(mc);
+        });
+
+        ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
+            modules.get(FpsBoostModule.class).restore(mc);
+            modules.get(ZoomModule.class).restore(mc);
+            Config.save(modules);
+        });
+
+        AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (player == mc.player) {
+                HitEffects.onAttack(mc, entity);
+                if (entity instanceof LivingEntity le) {
+                    lastTarget = le;
+                    lastTargetTime = System.currentTimeMillis();
+                }
+            }
+            return InteractionResult.PASS;
+        });
+
+        HudElementRegistry.addLast(
+                Identifier.fromNamespaceAndPath(ID, "hud"),
+                (graphics, tickCounter) -> HudRenderer.render(graphics, Minecraft.getInstance()));
+    }
+
+    private static void openClickGui(Minecraft mc) {
+        try {
+            if (cachedSetScreen == null) {
+                for (Method m : Minecraft.class.getMethods()) {
+                    if (m.getParameterCount() == 1 && Screen.class.isAssignableFrom(m.getParameterTypes()[0])) {
+                        cachedSetScreen = m;
+                        break;
+                    }
+                }
+            }
+            if (cachedSetScreen != null) {
+                cachedSetScreen.invoke(mc, new ClickGuiScreen());
+            }
+        } catch (Throwable e) {
+            e.printStackTrace();
+        }
+    }
 }
