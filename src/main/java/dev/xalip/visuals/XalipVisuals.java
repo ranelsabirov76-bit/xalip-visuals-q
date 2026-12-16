@@ -153,12 +153,16 @@ public class XalipVisuals implements ClientModInitializer {
                 Category.EFFECTS, "", true, true, "1.7 Старая", "Плавная", "Удар", "Вращение") {
             @Override
             public void tick(Minecraft mc) {
-                if (enabled() && mc.player != null && mc.options.keyAttack.isDown()) {
-                    if (mode() == 1 || mode() == 2) {
-                        var anims = net.minecraft.world.item.SwingAnimation.values();
-mc.player.swing(InteractionHand.MAIN_HAND, anims[mode() % anims.length], false);
+                         @Override
+         public void tick(Minecraft mc) {
+             if (enabled() && mc.player != null && mc.options.keyAttack.isDown()) {
+                 try {
+                     var m = mc.player.getClass().getMethod("swing", InteractionHand.class);
+                     m.invoke(mc.player, InteractionHand.MAIN_HAND);
+                 } catch (Throwable ignored) {}
+             }
+         }
 
-                    }
                 }
             }
         });
