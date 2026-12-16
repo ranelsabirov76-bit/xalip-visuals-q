@@ -155,7 +155,9 @@ public class XalipVisuals implements ClientModInitializer {
             public void tick(Minecraft mc) {
                 if (enabled() && mc.player != null && mc.options.keyAttack.isDown()) {
                     if (mode() == 1 || mode() == 2) {
-                        mc.player.swing(InteractionHand.MAIN_HAND);
+                        var anims = net.minecraft.world.item.SwingAnimation.values();
+mc.player.swing(InteractionHand.MAIN_HAND, anims[mode() % anims.length], false);
+
                     }
                 }
             }
