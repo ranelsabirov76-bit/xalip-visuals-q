@@ -273,7 +273,7 @@ public class XalipVisuals implements ClientModInitializer {
         try {
             if (cachedSetScreen == null) {
                 for (Method m : Minecraft.class.getMethods()) {
-                    if (m.getParameterCount() == 1 && Screen.class.isAssignableFrom(m.getParameterTypes()[0])) {
+                    if (m.getName().equals("setScreen") && m.getParameterCount() == 1) {
                         cachedSetScreen = m;
                         break;
                     }

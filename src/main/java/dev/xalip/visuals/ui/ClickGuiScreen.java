@@ -152,16 +152,21 @@ public class ClickGuiScreen extends Screen {
 
         if (tip != null) Draw.tooltip(g, font, tip, mx, my, width, height, t.accent);
     }
-
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mx = event.x();
-        double my = event.y();
+        return handleClick(event.x(), event.y(), event.button()) || super.mouseClicked(event, doubleClick);
+    }
+
+    public boolean mouseClicked(double mx, double my, int button) {
+        return handleClick(mx, my, button);
+    }
+
+    private boolean handleClick(double mx, double my, int button) {
         int x = px();
         Theme t = Theme.current();
 
-        // Right click on a card with modes switches the mode
-        if (event.button() == 1) {
+        // Правый клик (ПКМ) по карточке переключает режим модуля
+        if (button == 1) {
             List<Module> list = tabModules();
             for (int i = 0; i < list.size(); i++) {
                 if (list.get(i).hasModes()
@@ -170,18 +175,18 @@ public class ClickGuiScreen extends Screen {
                     return true;
                 }
             }
-            return super.mouseClicked(event, doubleClick);
+            return false;
         }
-        if (event.button() != 0) return super.mouseClicked(event, doubleClick);
+        if (button != 0) return false;
 
-        // Theme chip
+        // Переключение цветовой темы (кнопка в шапке справа)
         int cw = font.width(t.label) + 14;
         if (Draw.inside(mx, my, x + PW - cw - 8, TOP + 7, cw, 16)) {
             Theme.next();
             return true;
         }
 
-        // Tabs
+        // Переключение вкладок категорий
         Module.Category[] cats = Module.Category.values();
         int tw = PW / cats.length;
         for (int i = 0; i < cats.length; i++) {
@@ -191,7 +196,7 @@ public class ClickGuiScreen extends Screen {
             }
         }
 
-        // Cards
+        // Включение/выключение модулей
         List<Module> mods = tabModules();
         for (int i = 0; i < mods.size(); i++) {
             if (Draw.inside(mx, my, x, listTop() + i * (CH + GAP), PW, CH)) {
@@ -200,7 +205,7 @@ public class ClickGuiScreen extends Screen {
             }
         }
 
-        // Waypoint rows
+        // Удаление меток (Waypoints)
         WaypointsModule wm = XalipVisuals.modules.get(WaypointsModule.class);
         if (cats[tab] == Module.Category.TOOLS) {
             int wy0 = listTop() + mods.size() * (CH + GAP) + 4;
@@ -212,6 +217,7 @@ public class ClickGuiScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(event, doubleClick);
+        return false;
     }
 }
+
