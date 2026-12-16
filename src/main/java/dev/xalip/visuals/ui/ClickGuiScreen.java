@@ -160,7 +160,6 @@ public class ClickGuiScreen extends Screen {
         boolean space = com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE);
         boolean tKey = com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_T);
 
-        Module.Category[] cats = Module.Category.values();
         if (left && !wasLeftKey) { tab = (tab - 1 + cats.length) % cats.length; selIdx = 0; }
         if (right && !wasRightKey) { tab = (tab + 1) % cats.length; selIdx = 0; }
         if (tKey && !wasTKey) Theme.next();
