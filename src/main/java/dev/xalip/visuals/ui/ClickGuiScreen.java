@@ -152,17 +152,36 @@ public class ClickGuiScreen extends Screen {
 
         if (tip != null) Draw.tooltip(g, font, tip, mx, my, width, height, t.accent);
 
-        var mc = net.minecraft.client.Minecraft.getInstance();
-        boolean leftDown = mc.mouseHandler.isLeftPressed();
-        boolean rightDown = mc.mouseHandler.isRightPressed();
-        if (leftDown && !wasLeftDown) handleClick(mx, my, 0);
-        if (rightDown && !wasRightDown) handleClick(mx, my, 1);
-        wasLeftDown = leftDown;
-        wasRightDown = rightDown;
+                boolean up = com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_UP);
+        boolean down = com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_DOWN);
+        boolean left = com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_LEFT);
+        boolean right = com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT);
+        boolean enter = com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN);
+        boolean space = com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE);
+        boolean tKey = com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_T);
+
+        Module.Category[] cats = Module.Category.values();
+        if (left && !wasLeftKey) { tab = (tab - 1 + cats.length) % cats.length; selIdx = 0; }
+        if (right && !wasRightKey) { tab = (tab + 1) % cats.length; selIdx = 0; }
+        if (tKey && !wasTKey) Theme.next();
+
+        List<Module> list = tabModules();
+        if (!list.isEmpty()) {
+            if (up && !wasUpKey) selIdx = (selIdx - 1 + list.size()) % list.size();
+            if (down && !wasDownKey) selIdx = (selIdx + 1) % list.size();
+            if (selIdx >= list.size()) selIdx = 0;
+            int sy = listTop() + slide + selIdx * (CH + GAP);
+            g.fill(px(), sy, px() + PW, sy + 1, t.accentSoft);
+            g.fill(px(), sy + CH - 1, px() + PW, sy + CH, t.accentSoft);
+            if (enter && !wasEnterKey) list.get(selIdx).toggle();
+            if (space && !wasSpaceKey && list.get(selIdx).hasModes()) list.get(selIdx).cycleMode();
+        }
+        wasUpKey = up; wasDownKey = down; wasLeftKey = left; wasRightKey = right; wasEnterKey = enter; wasSpaceKey = space; wasTKey = tKey;
     }
 
-    private boolean wasLeftDown = false;
-    private boolean wasRightDown = false;
+    private static int selIdx = 0;
+    private boolean wasUpKey, wasDownKey, wasLeftKey, wasRightKey, wasEnterKey, wasSpaceKey, wasTKey;
+
 
 
     private boolean handleClick(double mx, double my, int button) {
