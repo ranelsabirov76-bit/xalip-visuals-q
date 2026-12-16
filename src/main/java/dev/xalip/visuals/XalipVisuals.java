@@ -1,3 +1,4 @@
+
 package dev.xalip.visuals;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -23,6 +24,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -56,7 +58,6 @@ public class XalipVisuals implements ClientModInitializer {
 
         modules.register(new FpsBoostModule());
 
-        // Ночной свет (Fullbright)
         modules.register(new Module("fullbright", "Яркость (Fullbright)",
                 "Даёт максимальную яркость в темноте и пещерах без мерцания.",
                 Category.PERFORMANCE, "", true, true) {
@@ -125,12 +126,11 @@ public class XalipVisuals implements ClientModInitializer {
                 "Показывает количество кликов в секунду (ЛКМ | ПКМ).", "CPS",
                 mc -> Trackers.leftCps() + " | " + Trackers.rightCps()));
 
-        // Интерфейс (HUD)
         modules.register(new Module("hud", "Ватермарка",
                 "Стильная ватермарка Xalip Visuals со счётчиком FPS.",
                 Category.INTERFACE, "", true, true));
         modules.register(new Module("targethud", "Target HUD",
-                "Карточка цели в центре снизу экрана при ударе по игроку или мобу (имя и полоска HP).",
+                "Карточка цели при ударе по игроку или мобу (имя и полоска HP).",
                 Category.INTERFACE, "", true, true));
         modules.register(new Module("modulelist", "Список функций",
                 "Список включённых функций в правом верхнем углу с плавной анимацией.",
@@ -148,17 +148,14 @@ public class XalipVisuals implements ClientModInitializer {
                 "Мигающая надпись, когда броня почти сломана (<15%).",
                 Category.INTERFACE, "", true, true));
 
-        // Эффекты и анимации
         modules.register(new Module("swinganim", "Swing Animation",
                 "Визуальный стиль взмаха руки. Режим переключается ПКМ в меню.",
                 Category.EFFECTS, "", true, true, "1.7 Старая", "Плавная", "Удар", "Вращение") {
             @Override
             public void tick(Minecraft mc) {
-                if (enabled() && mc.player != null && mc.player.swinging) {
-                    if (mode() == 1) {
-                        mc.player.swingTime = Math.min(mc.player.swingTime + 1, 6);
-                    } else if (mode() == 2 && mc.player.swingTime > 3) {
-                        mc.player.swingTime = 0;
+                if (enabled() && mc.player != null && mc.options.keyAttack.isDown()) {
+                    if (mode() == 1 || mode() == 2) {
+                        mc.player.swing(InteractionHand.MAIN_HAND);
                     }
                 }
             }
@@ -194,7 +191,9 @@ public class XalipVisuals implements ClientModInitializer {
                 "Красная пульсация по краям экрана при низком здоровье.",
                 Category.EFFECTS, "", true, true));
         modules.register(new Module("hitfx", "Частицы удара",
-Category.EFFECTS, "", true, true, "Искры", "Магия", "Сердца", "Огонь"));
+                "Красивые частицы при ударе по цели. Меняется ПКМ.",
+                Category.EFFECTS, "", true, true, "Искры", "Магия", "Сердца", "Огонь"));
+Используйте код с осторожностью.
 modules.register(new Module("hitsound", "Звук удара",
 "Дополнительный звук при ударе. Меняется ПКМ.",
 Category.EFFECTS, "", false, true, "Динь", "Хрусталь", "Стрела", "Победа"));
@@ -227,7 +226,7 @@ while (openGui.consumeClick()) {
 shouldOpen = true;
 }
 try {
-boolean down = InputConstants.isKeyDown(mc.getWindow(), InputConstants.KEY_RSHIFT);
+boolean down = InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
 if (down && !rshiftWasDown) shouldOpen = true;
 rshiftWasDown = down;
 } catch (Throwable ignored) {}
