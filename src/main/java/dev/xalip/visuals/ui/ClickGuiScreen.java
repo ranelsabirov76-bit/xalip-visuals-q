@@ -147,19 +147,23 @@ public class ClickGuiScreen extends Screen {
             }
         }
 
-        String footer = "Right Shift: меню    C: зум    K: сохранить метку";
+             String footer = "Right Shift: меню    C: зум    K: сохранить метку";
         g.text(font, footer, (width - font.width(footer)) / 2, height - 14, 0xFF6B7280, false);
 
         if (tip != null) Draw.tooltip(g, font, tip, mx, my, width, height, t.accent);
-    }
-    @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        return handleClick(event.x(), event.y(), event.button()) || super.mouseClicked(event, doubleClick);
+
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        boolean leftDown = mc.mouseHandler.isLeftPressed();
+        boolean rightDown = mc.mouseHandler.isRightPressed();
+        if (leftDown && !wasLeftDown) handleClick(mx, my, 0);
+        if (rightDown && !wasRightDown) handleClick(mx, my, 1);
+        wasLeftDown = leftDown;
+        wasRightDown = rightDown;
     }
 
-    public boolean mouseClicked(double mx, double my, int button) {
-        return handleClick(mx, my, button);
-    }
+    private boolean wasLeftDown = false;
+    private boolean wasRightDown = false;
+
 
     private boolean handleClick(double mx, double my, int button) {
         int x = px();
