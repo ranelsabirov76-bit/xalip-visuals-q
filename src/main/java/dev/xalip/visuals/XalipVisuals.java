@@ -193,7 +193,6 @@ public class XalipVisuals implements ClientModInitializer {
         modules.register(new Module("hitfx", "Частицы удара",
                 "Красивые частицы при ударе по цели. Меняется ПКМ.",
                 Category.EFFECTS, "", true, true, "Искры", "Магия", "Сердца", "Огонь"));
-Используйте код с осторожностью.
 modules.register(new Module("hitsound", "Звук удара",
 "Дополнительный звук при ударе. Меняется ПКМ.",
 Category.EFFECTS, "", false, true, "Динь", "Хрусталь", "Стрела", "Победа"));
